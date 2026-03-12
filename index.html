@@ -4,11 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SSC CGL Post Priority Ranker</title>
-  <meta name="description" content="Drag SSC CGL posts from the available pool to your priority list and reorder them." />
+  <meta name="description" content="Click to add SSC CGL posts to your priority list and reorder them." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <div id="app">
@@ -26,7 +25,7 @@
           </div>
           <div>
             <h1>SSC CGL Post Priority Ranker</h1>
-            <p class="subtitle">Drag posts from left → right, then reorder your priority</p>
+            <p class="subtitle">Click to add → drag to reorder your priority</p>
           </div>
         </div>
         <div class="header-actions">
@@ -49,7 +48,7 @@
     <!-- Two-Panel Layout -->
     <div class="panels-container">
 
-      <!-- LEFT PANEL: Available Posts -->
+      <!-- LEFT: Available Posts -->
       <section class="panel panel-left" id="panel-left">
         <div class="panel-header">
           <div class="panel-title-row">
@@ -88,7 +87,7 @@
         </div>
       </div>
 
-      <!-- RIGHT PANEL: My Priority List -->
+      <!-- RIGHT: My Priority List -->
       <section class="panel panel-right" id="panel-right">
         <div class="panel-header">
           <div class="panel-title-row">
@@ -98,14 +97,14 @@
             </h2>
             <span class="badge badge-accent" id="priority-count">0</span>
           </div>
-          <p class="panel-hint" id="priority-hint">Drag posts here or double-click to add</p>
+          <p class="panel-hint" id="priority-hint">Click posts on the left to add them here</p>
         </div>
         <div class="panel-body">
-          <div id="priority-list" class="card-list priority-zone"></div>
+          <div id="priority-list" class="card-list"></div>
           <div id="priority-empty" class="empty-state drop-zone-placeholder">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <p>Drag posts here to build your priority list</p>
-            <span class="hint-small">or double-click a post on the left</span>
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <p>Click a post on the left to add it here</p>
+            <span class="hint-small">Then drag to set your preferred order</span>
           </div>
         </div>
       </section>

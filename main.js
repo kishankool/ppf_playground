@@ -1,4 +1,5 @@
 import Sortable from 'sortablejs';
+import './style.css';
 
 // ============================================================
 // SSC CGL Post Data (Excluding C36, C37, D58)
@@ -67,11 +68,10 @@ const ALL_POSTS = [
 // ============================================================
 // State
 // ============================================================
-const STORAGE_KEY = 'ssc-cgl-two-panel-v2';
-let priorityCodes = [];   // ordered array of codes on the right
+const STORAGE_KEY = 'ssc-cgl-v4';
+let priorityCodes = [];
 let currentFilter = 'all';
 let searchQuery = '';
-let sortableAvailable = null;
 let sortablePriority = null;
 
 // ============================================================
@@ -82,8 +82,8 @@ function getPostByCode(code) {
 }
 
 function getAvailablePosts() {
-  const prioritySet = new Set(priorityCodes);
-  return ALL_POSTS.filter(p => !prioritySet.has(p.code));
+  const set = new Set(priorityCodes);
+  return ALL_POSTS.filter(p => !set.has(p.code));
 }
 
 function getFilteredAvailable() {
@@ -98,8 +98,8 @@ function getFilteredAvailable() {
   });
 }
 
-function levelClass(level) {
-  return level.toLowerCase().replace('-', '-');
+function lc(level) {
+  return level.toLowerCase();
 }
 
 // ============================================================
@@ -114,9 +114,8 @@ function load() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const codes = JSON.parse(saved);
-      // Validate codes still exist
-      const validCodes = new Set(ALL_POSTS.map(p => p.code));
-      priorityCodes = codes.filter(c => validCodes.has(c));
+      const valid = new Set(ALL_POSTS.map(p => p.code));
+      priorityCodes = codes.filter(c => valid.has(c));
     }
   } catch {
     priorityCodes = [];
@@ -124,12 +123,11 @@ function load() {
 }
 
 // ============================================================
-// Card Creation
+// Cards
 // ============================================================
 function createAvailableCard(post) {
   const card = document.createElement('div');
-  const lc = levelClass(post.level);
-  card.className = `post-card ${lc}`;
+  card.className = `post-card ${lc(post.level)}`;
   card.setAttribute('data-code', post.code);
 
   card.innerHTML = `
@@ -138,22 +136,19 @@ function createAvailableCard(post) {
       <div class="card-post">${post.post}</div>
     </div>
     <span class="card-code">${post.code}</span>
-    <span class="card-level ${lc}">${post.level}</span>
+    <span class="card-level ${lc(post.level)}">${post.level}</span>
     <span class="card-add-hint">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </span>
   `;
 
-  // Double-click to add
-  card.addEventListener('dblclick', () => addToPriority(post.code));
-
+  card.addEventListener('click', () => addToPriority(post.code));
   return card;
 }
 
 function createPriorityCard(post, index) {
   const card = document.createElement('div');
-  const lc = levelClass(post.level);
-  card.className = `post-card ${lc}`;
+  card.className = `post-card ${lc(post.level)}`;
   card.setAttribute('data-code', post.code);
 
   card.innerHTML = `
@@ -163,8 +158,8 @@ function createPriorityCard(post, index) {
       <div class="card-post">${post.post}</div>
     </div>
     <span class="card-code">${post.code}</span>
-    <span class="card-level ${lc}">${post.level}</span>
-    <button class="card-remove" title="Remove from priority list">
+    <span class="card-level ${lc(post.level)}">${post.level}</span>
+    <button class="card-remove" title="Remove">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   `;
@@ -185,30 +180,30 @@ function addToPriority(code) {
   priorityCodes.push(code);
   save();
   renderBoth();
-  showToast(`Added ${code} to priority list`);
+  const post = getPostByCode(code);
+  showToast(`Added ${post ? post.dept : code}`);
 }
 
 function removeFromPriority(code) {
   priorityCodes = priorityCodes.filter(c => c !== code);
   save();
   renderBoth();
-  showToast(`Removed ${code} from priority list`);
+  showToast(`Removed from list`);
 }
 
 function addAllToPriority() {
   const available = getAvailablePosts();
+  if (available.length === 0) { showToast('All posts already added!'); return; }
   available.forEach(p => {
-    if (!priorityCodes.includes(p.code)) {
-      priorityCodes.push(p.code);
-    }
+    if (!priorityCodes.includes(p.code)) priorityCodes.push(p.code);
   });
   save();
   renderBoth();
-  showToast(`Added ${available.length} posts to priority list`);
+  showToast(`Added ${available.length} posts`);
 }
 
 function resetAll() {
-  if (!confirm('Reset your entire priority list?')) return;
+  if (!confirm('Clear your entire priority list?')) return;
   priorityCodes = [];
   currentFilter = 'all';
   searchQuery = '';
@@ -229,12 +224,6 @@ function renderAvailable() {
   const filtered = getFilteredAvailable();
   const allAvailable = getAvailablePosts();
 
-  // Destroy old sortable
-  if (sortableAvailable) {
-    sortableAvailable.destroy();
-    sortableAvailable = null;
-  }
-
   listEl.innerHTML = '';
 
   if (allAvailable.length === 0) {
@@ -251,25 +240,6 @@ function renderAvailable() {
   }
 
   document.getElementById('available-count').textContent = allAvailable.length;
-
-  // Setup sortable for available (source)
-  sortableAvailable = Sortable.create(listEl, {
-    group: {
-      name: 'posts',
-      pull: 'clone',
-      put: false,
-    },
-    sort: false,
-    animation: 180,
-    ghostClass: 'sortable-ghost',
-    chosenClass: 'sortable-chosen',
-    dragClass: 'sortable-drag',
-    onEnd(evt) {
-      // If dragged to priority list, SortableJS adds it there
-      // We handle state updates in the priority sortable's onAdd
-      // Remove the cloned DOM element if it stays in available
-    }
-  });
 }
 
 function renderPriority() {
@@ -277,7 +247,7 @@ function renderPriority() {
   const emptyEl = document.getElementById('priority-empty');
   const hintEl = document.getElementById('priority-hint');
 
-  // Destroy old sortable
+  // Destroy old sortable before re-rendering
   if (sortablePriority) {
     sortablePriority.destroy();
     sortablePriority = null;
@@ -287,67 +257,35 @@ function renderPriority() {
 
   if (priorityCodes.length === 0) {
     emptyEl.classList.remove('hidden');
-    listEl.classList.add('hidden');
-    hintEl.textContent = 'Drag posts here or double-click to add';
+    hintEl.textContent = 'Click posts on the left to add them here';
   } else {
     emptyEl.classList.add('hidden');
-    listEl.classList.remove('hidden');
-    hintEl.textContent = `Reorder by dragging • Double-click on left to add`;
+    hintEl.textContent = `Drag to reorder • Hover for ✕ to remove`;
 
     priorityCodes.forEach((code, i) => {
       const post = getPostByCode(code);
-      if (post) {
-        listEl.appendChild(createPriorityCard(post, i));
+      if (post) listEl.appendChild(createPriorityCard(post, i));
+    });
+
+    // Setup SortableJS ONLY for reordering within the priority list
+    sortablePriority = Sortable.create(listEl, {
+      animation: 200,
+      easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+      ghostClass: 'sortable-ghost',
+      chosenClass: 'sortable-chosen',
+      dragClass: 'sortable-drag',
+      handle: '.post-card',
+      delay: 80,
+      delayOnTouchOnly: true,
+      filter: '.card-remove',        // don't initiate drag when clicking remove
+      preventOnFilter: false,        // allow remove button to fire
+      onUpdate() {
+        syncPriorityFromDOM();
       }
     });
   }
 
   document.getElementById('priority-count').textContent = priorityCodes.length;
-
-  // Setup sortable for priority (target + reorder)
-  sortablePriority = Sortable.create(listEl, {
-    group: {
-      name: 'posts',
-      pull: false,
-      put: true,
-    },
-    animation: 200,
-    easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
-    ghostClass: 'sortable-ghost',
-    chosenClass: 'sortable-chosen',
-    dragClass: 'sortable-drag',
-
-    // When items are reordered within priority
-    onUpdate(evt) {
-      syncPriorityFromDOM();
-    },
-
-    // When item is dragged FROM available TO priority
-    onAdd(evt) {
-      const code = evt.item.getAttribute('data-code');
-      if (!code) {
-        evt.item.remove();
-        return;
-      }
-
-      // Check if already exists
-      if (priorityCodes.includes(code)) {
-        evt.item.remove();
-        showToast(`${code} is already in your list`);
-        return;
-      }
-
-      // Remove the cloned element from DOM (we'll re-render properly)
-      evt.item.remove();
-
-      // Add at the dropped position
-      const targetIndex = evt.newIndex;
-      priorityCodes.splice(targetIndex, 0, code);
-      save();
-      renderBoth();
-      showToast(`Added ${code} at position #${targetIndex + 1}`);
-    }
-  });
 }
 
 function syncPriorityFromDOM() {
@@ -361,7 +299,7 @@ function syncPriorityFromDOM() {
   priorityCodes = newOrder;
   save();
 
-  // Update rank numbers
+  // Update rank numbers with animation
   cards.forEach((card, i) => {
     const rankEl = card.querySelector('.card-rank');
     if (rankEl) {
@@ -392,12 +330,7 @@ function exportList() {
     return;
   }
 
-  const lines = [
-    'My SSC CGL Post Priority List',
-    '═'.repeat(90),
-    '',
-  ];
-
+  const lines = ['My SSC CGL Post Priority List', '═'.repeat(90), ''];
   const header = `${'#'.padStart(4)}  ${'Code'.padEnd(6)}  ${'Department'.padEnd(42)}  ${'Post'.padEnd(34)}  Level`;
   lines.push(header);
   lines.push('─'.repeat(90));
@@ -405,14 +338,12 @@ function exportList() {
   priorityCodes.forEach((code, i) => {
     const p = getPostByCode(code);
     if (p) {
-      lines.push(
-        `${String(i + 1).padStart(4)}  ${p.code.padEnd(6)}  ${p.dept.padEnd(42)}  ${p.post.padEnd(34)}  ${p.level}`
-      );
+      lines.push(`${String(i + 1).padStart(4)}  ${p.code.padEnd(6)}  ${p.dept.padEnd(42)}  ${p.post.padEnd(34)}  ${p.level}`);
     }
   });
 
-  lines.push('', `Total posts selected: ${priorityCodes.length} / ${ALL_POSTS.length}`);
-  lines.push(`Generated on: ${new Date().toLocaleString()}`);
+  lines.push('', `Total: ${priorityCodes.length} / ${ALL_POSTS.length}`);
+  lines.push(`Generated: ${new Date().toLocaleString()}`);
 
   const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
   const url = URL.createObjectURL(blob);
@@ -437,14 +368,13 @@ function showToast(msg) {
   toastTimer = setTimeout(() => {
     el.classList.remove('visible');
     el.classList.add('hidden');
-  }, 2000);
+  }, 1800);
 }
 
 // ============================================================
-// Event Listeners
+// Events
 // ============================================================
 function setupEvents() {
-  // Level filter
   document.getElementById('level-filters').addEventListener('click', e => {
     const chip = e.target.closest('.chip');
     if (!chip) return;
@@ -454,19 +384,13 @@ function setupEvents() {
     renderAvailable();
   });
 
-  // Search
   document.getElementById('search-available').addEventListener('input', e => {
     searchQuery = e.target.value.trim();
     renderAvailable();
   });
 
-  // Add All
   document.getElementById('btn-add-all').addEventListener('click', addAllToPriority);
-
-  // Reset
   document.getElementById('btn-reset').addEventListener('click', resetAll);
-
-  // Export
   document.getElementById('btn-export').addEventListener('click', exportList);
 }
 
