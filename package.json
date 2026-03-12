@@ -1,0 +1,20 @@
+{
+  "name": "ppf_playground",
+  "version": "1.0.0",
+  "description": "SSC CGL Post Priority Ranker - Drag and Drop",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^5.4.21"
+  },
+  "dependencies": {
+    "sortablejs": "^1.15.7"
+  }
+}

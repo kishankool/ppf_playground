@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSC CGL Post Priority Ranker</title>
+  <meta name="description" content="Drag and drop SSC CGL posts to rank them by your personal priority. Supports all pay levels from Level-4 to Level-7." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header id="main-header">
+      <div class="header-content">
+        <div class="logo-area">
+          <div class="logo-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <div>
+            <h1>SSC CGL Post Priority Ranker</h1>
+            <p class="subtitle">Drag & drop to set your preference order</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-reset" class="btn btn-ghost" title="Reset to default order">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            Reset
+          </button>
+          <button id="btn-export" class="btn btn-primary" title="Export your priority list">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Filters -->
+    <section id="controls">
+      <div class="controls-inner">
+        <div class="filter-group">
+          <span class="filter-label">Filter by Level:</span>
+          <div class="filter-chips" id="level-filters">
+            <button class="chip active" data-level="all">All</button>
+            <button class="chip level-7-chip" data-level="Level-7">Level-7</button>
+            <button class="chip level-6-chip" data-level="Level-6">Level-6</button>
+            <button class="chip level-5-chip" data-level="Level-5">Level-5</button>
+            <button class="chip level-4-chip" data-level="Level-4">Level-4</button>
+          </div>
+        </div>
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-input" placeholder="Search department or post..." />
+        </div>
+        <div class="stats" id="stats-bar">
+          <span class="stat-item" id="stat-total"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- List -->
+    <main id="main-content">
+      <div class="list-header">
+        <span class="col-rank">#</span>
+        <span class="col-code">Code</span>
+        <span class="col-dept">Department / Ministry</span>
+        <span class="col-post">Post Name</span>
+        <span class="col-level">Level</span>
+      </div>
+      <div id="post-list" class="post-list"></div>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
