@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SSC CGL Post Priority Ranker</title>
-  <meta name="description" content="Drag and drop SSC CGL posts to rank them by your personal priority. Supports all pay levels from Level-4 to Level-7." />
+  <meta name="description" content="Drag SSC CGL posts from the available pool to your priority list and reorder them." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,66 +17,100 @@
       <div class="header-content">
         <div class="logo-area">
           <div class="logo-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
               <polyline points="14 2 14 8 20 8"/>
               <line x1="16" y1="13" x2="8" y2="13"/>
               <line x1="16" y1="17" x2="8" y2="17"/>
-              <polyline points="10 9 9 9 8 9"/>
             </svg>
           </div>
           <div>
             <h1>SSC CGL Post Priority Ranker</h1>
-            <p class="subtitle">Drag & drop to set your preference order</p>
+            <p class="subtitle">Drag posts from left → right, then reorder your priority</p>
           </div>
         </div>
         <div class="header-actions">
-          <button id="btn-reset" class="btn btn-ghost" title="Reset to default order">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <button id="btn-add-all" class="btn btn-ghost" title="Add all remaining posts">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+            Add All
+          </button>
+          <button id="btn-reset" class="btn btn-ghost" title="Reset everything">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
             Reset
           </button>
           <button id="btn-export" class="btn btn-primary" title="Export your priority list">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Export
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Filters -->
-    <section id="controls">
-      <div class="controls-inner">
-        <div class="filter-group">
-          <span class="filter-label">Filter by Level:</span>
-          <div class="filter-chips" id="level-filters">
-            <button class="chip active" data-level="all">All</button>
-            <button class="chip level-7-chip" data-level="Level-7">Level-7</button>
-            <button class="chip level-6-chip" data-level="Level-6">Level-6</button>
-            <button class="chip level-5-chip" data-level="Level-5">Level-5</button>
-            <button class="chip level-4-chip" data-level="Level-4">Level-4</button>
+    <!-- Two-Panel Layout -->
+    <div class="panels-container">
+
+      <!-- LEFT PANEL: Available Posts -->
+      <section class="panel panel-left" id="panel-left">
+        <div class="panel-header">
+          <div class="panel-title-row">
+            <h2>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+              Available Posts
+            </h2>
+            <span class="badge" id="available-count">0</span>
+          </div>
+          <div class="panel-controls">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="search-available" placeholder="Search..." />
+            </div>
+            <div class="filter-chips" id="level-filters">
+              <button class="chip active" data-level="all">All</button>
+              <button class="chip chip-7" data-level="Level-7">L7</button>
+              <button class="chip chip-6" data-level="Level-6">L6</button>
+              <button class="chip chip-5" data-level="Level-5">L5</button>
+              <button class="chip chip-4" data-level="Level-4">L4</button>
+            </div>
           </div>
         </div>
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="search-input" placeholder="Search department or post..." />
+        <div class="panel-body">
+          <div id="available-list" class="card-list"></div>
+          <div id="available-empty" class="empty-state hidden">
+            <p>All posts added to your priority list! 🎉</p>
+          </div>
         </div>
-        <div class="stats" id="stats-bar">
-          <span class="stat-item" id="stat-total"></span>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- List -->
-    <main id="main-content">
-      <div class="list-header">
-        <span class="col-rank">#</span>
-        <span class="col-code">Code</span>
-        <span class="col-dept">Department / Ministry</span>
-        <span class="col-post">Post Name</span>
-        <span class="col-level">Level</span>
+      <!-- CENTER DIVIDER -->
+      <div class="panel-divider">
+        <div class="divider-arrow">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
       </div>
-      <div id="post-list" class="post-list"></div>
-    </main>
+
+      <!-- RIGHT PANEL: My Priority List -->
+      <section class="panel panel-right" id="panel-right">
+        <div class="panel-header">
+          <div class="panel-title-row">
+            <h2>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              My Priority List
+            </h2>
+            <span class="badge badge-accent" id="priority-count">0</span>
+          </div>
+          <p class="panel-hint" id="priority-hint">Drag posts here or double-click to add</p>
+        </div>
+        <div class="panel-body">
+          <div id="priority-list" class="card-list priority-zone"></div>
+          <div id="priority-empty" class="empty-state drop-zone-placeholder">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p>Drag posts here to build your priority list</p>
+            <span class="hint-small">or double-click a post on the left</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
 
     <!-- Toast -->
     <div id="toast" class="toast hidden"></div>
